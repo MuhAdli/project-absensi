@@ -1,18 +1,17 @@
-/** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  darkMode: 'class',
+  content: ["./index.html", "./src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     extend: {
-      colors: {
-        primary: '#1E3A5F',
-        secondary: '#4A6FA5',
-        accent: '#3B82F6',
+      fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+      animation: {
+        'fade-up':   'fadeUp 0.5s ease both',
+        'fade-in':   'fadeIn 0.3s ease both',
+        'spin-slow': 'spin 3s linear infinite',
       },
-      fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+      keyframes: {
+        fadeUp:  { from: { opacity: 0, transform: 'translateY(16px)' }, to: { opacity: 1, transform: 'translateY(0)' } },
+        fadeIn:  { from: { opacity: 0 }, to: { opacity: 1 } },
       },
     },
   },

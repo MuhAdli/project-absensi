@@ -1,151 +1,176 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { useAuth } from '../context/AuthContext';
-import { School, Lock, User, ArrowRight, Shield, Zap, Heart } from 'lucide-react';
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { motion, AnimatePresence } from 'framer-motion'
+import { useAuth } from '../context/AuthContext'
+import ThemeToggle from '../components/ThemeToggle'
+import { useTheme } from '../context/ThemeContext'
 
-const pageVariants = {
-  initial: { opacity: 0, y: 24 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
-  exit:    { opacity: 0, y: -24, transition: { duration: 0.3 } }
-};
+export default function Login() {
+  const [form, setForm] = useState({ username: '', password: '' })
+  const [show, setShow] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const { login } = useAuth()
+  const { dark } = useTheme()
+  const navigate = useNavigate()
 
-const Login = () => {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPass, setShowPass] = useState(false);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
-  const navigate = useNavigate();
+  const submit = async e => {
+    e.preventDefault(); setError(''); setLoading(true)
+    const res = await login(form.username, form.password)
+    if (res.success) navigate('/dashboard')
+    else setError(res.error)
+    setLoading(false)
+  }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError(''); setLoading(true);
-    const res = await login(username, password);
-    if (res.success) navigate('/dashboard');
-    else setError(res.error);
-    setLoading(false);
-  };
-
-  const fillDemo = (u, p) => { setUsername(u); setPassword(p); };
+  const fill = (u, p) => setForm({ username: u, password: p })
 
   return (
-    <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit"
-      className="min-h-screen flex">
-      {/* Kiri */}
-      <div className="hidden lg:flex lg:w-[55%] bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 relative overflow-hidden">
-        <div className="absolute inset-0">
-          <div className="absolute top-20 left-10 w-72 h-72 bg-blue-500/20 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute bottom-20 right-10 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl animate-pulse" style={{animationDelay:'1s'}}></div>
+    <div className="min-h-screen flex" style={{ background: 'var(--bg)' }}>
+      {/* Kiri — hero */}
+      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden flex-col justify-between p-12"
+        style={{ background: 'linear-gradient(135deg,#1e1b4b,#312e81,#4338ca)' }}>
+        {/* Animated orbs */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          {[{s:300,x:'-10%',y:'5%',d:0},{s:250,x:'60%',y:'50%',d:1.5},{s:200,x:'20%',y:'70%',d:0.8}].map((o,i)=>(
+            <motion.div key={i}
+              animate={{ scale:[1,1.15,1], opacity:[0.15,0.25,0.15] }}
+              transition={{ duration:6+i, repeat:Infinity, delay:o.d }}
+              className="absolute rounded-full"
+              style={{ width:o.s, height:o.s, left:o.x, top:o.y, background:'radial-gradient(circle,rgba(165,180,252,0.5),transparent)' }}/>
+          ))}
+          {/* Grid */}
+          <div className="absolute inset-0" style={{
+            backgroundImage:'linear-gradient(rgba(255,255,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.04) 1px,transparent 1px)',
+            backgroundSize:'48px 48px'
+          }}/>
         </div>
-        <div className="relative z-10 flex flex-col justify-center items-center w-full px-16">
-          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2, duration: 0.6 }} className="text-center">
-            <div className="w-32 h-32 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-2xl shadow-blue-500/30">
-              <School className="w-16 h-16 text-white" />
-            </div>
-            <h1 className="text-6xl font-bold text-white mb-4 tracking-tight">ASIKU</h1>
-            <p className="text-xl text-slate-400 font-light mb-12">Absensi Guruku</p>
-            <div className="flex justify-center gap-4">
-              {[{icon:Shield,text:'Aman',color:'text-emerald-400'},{icon:Zap,text:'Cepat',color:'text-yellow-400'},{icon:Heart,text:'Mudah',color:'text-pink-400'}].map((item,i)=>(
-                <motion.div key={i} initial={{opacity:0,y:10}} animate={{opacity:1,y:0}} transition={{delay:0.4+i*0.1}}
-                  className="flex items-center gap-2 bg-slate-800/50 backdrop-blur-sm px-4 py-2 rounded-full border border-slate-700">
-                  <item.icon className={`w-4 h-4 ${item.color}`}/>
-                  <span className="text-slate-300 text-sm font-medium">{item.text}</span>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
+
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center text-2xl font-black text-white"
+            style={{ background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.2)' }}>A</div>
+          <span className="text-white font-black text-xl tracking-tight">ASIKU</span>
         </div>
+
+        <div className="relative z-10 space-y-6">
+          <div>
+            <h1 className="text-white font-black text-5xl leading-tight mb-3">
+              Absensi Digital<br/>
+              <span style={{
+                background:'linear-gradient(90deg,#a5b4fc,#c4b5fd)',
+                WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent'
+              }}>Lebih Cerdas</span>
+            </h1>
+            <p className="text-indigo-200 text-base leading-relaxed max-w-sm">
+              Sistem verifikasi kehadiran real-time dengan kode unik. Aman, cepat, dan mudah digunakan.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {['⚡ Real-time','🔐 Kode Unik','📊 Dashboard','👥 Multi-role'].map(f=>(
+              <span key={f} className="px-3 py-1.5 rounded-full text-xs font-semibold text-indigo-100"
+                style={{ background:'rgba(255,255,255,0.1)', border:'1px solid rgba(255,255,255,0.15)' }}>
+                {f}
+              </span>
+            ))}
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            {[{ic:'⚙️',lb:'Admin',sub:'Kelola akun'},{ic:'👨‍🏫',lb:'Guru',sub:'Verifikasi hadir'},{ic:'🏫',lb:'Kelas',sub:'Konfirmasi'}].map(r=>(
+              <div key={r.lb} className="p-3 rounded-2xl text-center"
+                style={{ background:'rgba(255,255,255,0.07)', border:'1px solid rgba(255,255,255,0.1)' }}>
+                <div className="text-2xl mb-1">{r.ic}</div>
+                <div className="text-white text-xs font-bold">{r.lb}</div>
+                <div className="text-indigo-300 text-xs">{r.sub}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <p className="relative z-10 text-indigo-400 text-xs">© 2026 ASIKU · Sistem Absensi Sekolah</p>
       </div>
 
-      {/* Kanan */}
-      <div className="flex-1 flex items-center justify-center p-8 bg-white">
-        <div className="w-full max-w-md">
-          <div className="lg:hidden text-center mb-10">
-            <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <School className="w-10 h-10 text-white" />
-            </div>
-            <h1 className="text-3xl font-bold text-slate-900">ASIKU</h1>
+      {/* Kanan — form */}
+      <div className="flex-1 flex items-center justify-center p-6 relative" style={{ background:'var(--bg)' }}>
+        {/* Theme toggle pojok kanan atas */}
+        <div className="absolute top-5 right-5">
+          <ThemeToggle/>
+        </div>
+
+        <motion.div initial={{opacity:0,y:20}} animate={{opacity:1,y:0}} transition={{duration:0.5}}
+          className="w-full max-w-sm">
+          {/* Mobile logo */}
+          <div className="flex lg:hidden items-center gap-2 mb-8 justify-center">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl font-black text-white"
+              style={{ background:'linear-gradient(135deg,#6366f1,#8b5cf6)' }}>A</div>
+            <span className="font-black text-2xl" style={{ color:'var(--text)' }}>ASIKU</span>
           </div>
 
-          <motion.div initial={{opacity:0,y:10}} animate={{opacity:1,y:0}} transition={{delay:0.15}}>
-            <h2 className="text-3xl font-bold text-slate-900 mb-2">Selamat Datang 👋</h2>
-            <p className="text-slate-500 mb-8">Masukkan akun Anda untuk melanjutkan</p>
-          </motion.div>
+          <h2 className="font-black text-3xl mb-1" style={{ color:'var(--text)' }}>Selamat Datang 👋</h2>
+          <p className="text-sm mb-8" style={{ color:'var(--text-sub)' }}>Masuk ke akun Anda untuk melanjutkan</p>
 
-          {error && (
-            <motion.div initial={{opacity:0,x:-10}} animate={{opacity:1,x:0}}
-              className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl mb-6 flex items-center gap-3">
-              <div className="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center shrink-0">
-                <span className="text-sm">⚠️</span>
-              </div>
-              <span className="text-sm font-medium">{error}</span>
-            </motion.div>
-          )}
+          <AnimatePresence>
+            {error && (
+              <motion.div initial={{opacity:0,height:0}} animate={{opacity:1,height:'auto'}} exit={{opacity:0,height:0}}
+                className="flex items-center gap-3 px-4 py-3 rounded-xl mb-5 text-sm"
+                style={{ background:'rgba(239,68,68,0.1)', border:'1px solid rgba(239,68,68,0.25)', color:'#f87171' }}>
+                <span>⚠️</span><span>{error}</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <motion.div initial={{opacity:0,x:-10}} animate={{opacity:1,x:0}} transition={{delay:0.2}}>
-              <label className="block text-sm font-semibold text-slate-700 mb-2">Username / NIP / Kode Kelas</label>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <User className="h-5 w-5 text-slate-400 group-focus-within:text-blue-500 transition-colors"/>
-                </div>
-                <input type="text" value={username} onChange={e=>setUsername(e.target.value)}
-                  className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition-all"
-                  placeholder="Masukkan username" required/>
-              </div>
-            </motion.div>
-
-            <motion.div initial={{opacity:0,x:-10}} animate={{opacity:1,x:0}} transition={{delay:0.25}}>
-              <label className="block text-sm font-semibold text-slate-700 mb-2">Password</label>
-              <div className="relative group">
-                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-slate-400 group-focus-within:text-blue-500 transition-colors"/>
-                </div>
-                <input type={showPass?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)}
-                  className="w-full pl-12 pr-12 py-3.5 bg-slate-50 border-2 border-slate-200 rounded-xl focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10 transition-all"
-                  placeholder="Masukkan password" required/>
-                <button type="button" onClick={()=>setShowPass(!showPass)}
-                  className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600">
-                  {showPass?'🙈':'👁️'}
+          <form onSubmit={submit} className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-widest mb-2" style={{ color:'var(--text-muted)' }}>
+                Username / NIP / Kode Kelas
+              </label>
+              <input value={form.username} onChange={e=>setForm({...form,username:e.target.value})}
+                className="inp" placeholder="Masukkan username..." required/>
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-widest mb-2" style={{ color:'var(--text-muted)' }}>
+                Password
+              </label>
+              <div className="relative">
+                <input type={show?'text':'password'} value={form.password}
+                  onChange={e=>setForm({...form,password:e.target.value})}
+                  className="inp pr-12" placeholder="••••••••" required/>
+                <button type="button" onClick={()=>setShow(!show)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-lg"
+                  style={{ color:'var(--text-muted)' }}>
+                  {show?'🙈':'👁️'}
                 </button>
               </div>
-            </motion.div>
-
-            <motion.button whileHover={{scale:1.02}} whileTap={{scale:0.98}} type="submit" disabled={loading}
-              className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white py-3.5 rounded-xl font-semibold shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2 disabled:opacity-50 transition-all">
+            </div>
+            <motion.button whileHover={{scale:1.01}} whileTap={{scale:0.98}}
+              type="submit" disabled={loading} className="btn w-full h-12 text-sm">
               {loading
-                ? <><div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"/><span>Memverifikasi...</span></>
-                : <><span>Masuk</span><ArrowRight className="w-5 h-5"/></>}
+                ? <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"/><span>Memverifikasi...</span></>
+                : 'Masuk ke Dashboard →'}
             </motion.button>
           </form>
 
-          {/* Demo */}
-          <div className="mt-8 p-5 bg-slate-50 rounded-2xl">
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Akun Demo — klik untuk isi otomatis</p>
+          {/* Demo accounts */}
+          <div className="mt-8 pt-6" style={{ borderTop:'1px solid var(--border)' }}>
+            <p className="text-xs font-bold uppercase tracking-widest text-center mb-3" style={{ color:'var(--text-muted)' }}>
+              Akun Demo — klik untuk isi otomatis
+            </p>
             <div className="grid grid-cols-3 gap-2">
               {[
-                {label:'Admin', u:'admin',             p:'passwordadmin', color:'text-purple-600', dot:'bg-purple-500'},
-                {label:'Guru',  u:'198502012020121001', p:'passwordguru', color:'text-blue-600',   dot:'bg-blue-500'},
-                {label:'Kelas', u:'XII RPL 1',         p:'passwordkelas', color:'text-indigo-600', dot:'bg-indigo-500'},
+                {lb:'Admin', u:'admin',             p:'password', emoji:'⚙️'},
+                {lb:'Guru',  u:'198502012020121001', p:'password', emoji:'👨‍🏫'},
+                {lb:'Kelas', u:'XII RPL 1',         p:'password', emoji:'🏫'},
               ].map(d=>(
-                <motion.button key={d.label} whileHover={{scale:1.03}} whileTap={{scale:0.97}}
-                  type="button" onClick={()=>fillDemo(d.u,d.p)}
-                  className="bg-white p-3 rounded-xl shadow-sm hover:shadow-md transition-all text-left border border-slate-100">
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <div className={`w-2 h-2 ${d.dot} rounded-full`}></div>
-                    <span className={`text-xs font-semibold ${d.color}`}>{d.label}</span>
-                  </div>
-                  <p className="text-xs text-slate-400">password</p>
+                <motion.button key={d.lb} whileHover={{scale:1.03}} whileTap={{scale:0.96}}
+                  type="button" onClick={()=>fill(d.u,d.p)}
+                  className="flex flex-col items-center gap-1 p-3 rounded-xl transition-all"
+                  style={{ background:'var(--surface2)', border:'1px solid var(--border)' }}
+                  onMouseEnter={e=>e.currentTarget.style.borderColor='var(--brand)'}
+                  onMouseLeave={e=>e.currentTarget.style.borderColor='var(--border)'}>
+                  <span className="text-xl">{d.emoji}</span>
+                  <span className="text-xs font-bold" style={{ color:'var(--text-sub)' }}>{d.lb}</span>
                 </motion.button>
               ))}
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
-    </motion.div>
-  );
-};
-
-export default Login;
+    </div>
+  )
+}
